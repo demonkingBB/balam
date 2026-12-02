@@ -249,6 +249,42 @@ a {
   margin: 1.5rem 0 1.25rem;
 }
 
+.hero-media-switch {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-bottom: 0.8rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 999px;
+  background: rgba(9, 11, 13, 0.72);
+}
+
+.hero-media-switch[hidden] {
+  display: none;
+}
+
+.hero-media-option {
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hero-media-option.is-active {
+  background: var(--gold-accent);
+  color: #050505;
+}
+
+.hero-media-option:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+
 #hero-video-player[hidden],
 .hero-preview-player[hidden],
 .hero-video-placeholder[hidden],
@@ -1339,19 +1375,27 @@ input:focus-visible {
   background: #050607;
 }
 
-.card-play-btn {
+.card-media-actions {
   position: absolute;
-  inset: 0;
-  z-index: 2;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 4;
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.card-play-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 0;
-  border-radius: 12px;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.55)),
-    transparent;
+  border-radius: 999px;
+  background: transparent;
   color: #fff;
   cursor: pointer;
   text-decoration: none;
@@ -1361,23 +1405,16 @@ input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.55rem 0.85rem;
+  padding: 0.42rem 0.62rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(9, 11, 13, 0.76);
   color: var(--gold-soft);
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.08);
-}
-
-.card-play-btn:hover,
-.card-play-btn:focus-visible {
-  background:
-    linear-gradient(180deg, rgba(212, 175, 55, 0.1), rgba(0, 0, 0, 0.6)),
-    transparent;
 }
 
 .card-play-btn:hover .card-play-chip,
@@ -1385,6 +1422,11 @@ input:focus-visible {
 .card-play-btn.is-playing .card-play-chip {
   border-color: var(--gold-accent);
   box-shadow: var(--shadow-gold);
+}
+
+.card-play-btn:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
 }
 
 .card-youtube-embed {

@@ -577,8 +577,9 @@ function renderVaultGrid() {
   const lockedTracks = vaultTracks.filter((track) => track.status === 'locked');
   const primaryArtistTracks = activeTracks.filter((track) => getTrackArtistId(track) === getPrimaryArtist().id);
   const heroTrack = getFeaturedTrack(primaryArtistTracks.length ? primaryArtistTracks : activeTracks);
+  const heroVideoTrack = getLatestMusicVideoTrack(primaryArtistTracks);
 
-  populateHeroTrack(heroTrack);
+  populateHeroTrack(heroTrack, heroVideoTrack);
   renderSelectedArtist();
   renderVaultConnectionFocus();
 
@@ -851,10 +852,15 @@ function parseReleaseDate(releaseDate) {
 }
 
 function getFeaturedTrack(tracks) {
-  const pinnedTrack = tracks.find((track) => isPinActive(track));
+  const releasedTracks = tracks.filter((track) => !isTrackUpcoming(track));
+  const pinnedTrack = releasedTracks.find((track) => isPinActive(track));
   if (pinnedTrack) return pinnedTrack;
 
-  return tracks.find((track) => track.featured) || tracks[0] || null;
+  return releasedTracks.find((track) => track.featured) || releasedTracks[0] || tracks[0] || null;
+}
+
+function getLatestMusicVideoTrack(tracks) {
+  return tracks.find((track) => isValidYoutubeId(track.musicVideoId)) || null;
 }
 
 function isPinActive(track) {
@@ -870,7 +876,8 @@ function isPinActive(track) {
   return time >= today.getTime();
 }
 
-function populateHeroTrack(track) {
+function populateHeroTrack(track, videoTrack = null, selectedMode = 'listen') {
+  const displayTrack = selectedMode === 'watch' && videoTrack ? videoTrack : track;
   const heroEyebrow = document.getElementById('hero-eyebrow');
   const heroCover = document.getElementById('hero-cover');
   const artworkWrapper = heroCover?.closest('.artwork-wrapper');
@@ -880,7 +887,7 @@ function populateHeroTrack(track) {
   const heroMeta = document.getElementById('hero-meta');
   const heroStreamingLinks = document.getElementById('hero-streaming-links');
 
-  if (!track) {
+  if (!displayTrack) {
     if (heroCover) {
       heroCover.src = DEFAULT_HERO_COVER;
       heroCover.alt = DEFAULT_HERO_COVER_ALT;
@@ -914,25 +921,24 @@ function populateHeroTrack(track) {
       heroStreamingLinks.innerHTML = renderHeroStreamingLinks({});
     }
 
-    configureHeroPlayer(null, 'video');
+    configureHeroPlayer(null, 'video', false, Boolean(videoTrack));
 
     return;
   }
 
-  const trackTitle = track.title || DEFAULT_HERO_TITLE;
-  const releaseLabel = formatReleaseDate(track.releaseDate);
-  const heroMode = getHeroPlaybackMode(track);
-  const contentNotice = getTrackContentNotice(track);
-  const contentIsGated = Boolean(contentNotice && !isTrackContentRevealed(track));
-  const isUpcoming = heroMode === 'preview';
-  const trackGenre = getTrackGenre(track);
+  const trackTitle = displayTrack.title || DEFAULT_HERO_TITLE;
+  const releaseLabel = formatReleaseDate(displayTrack.releaseDate);
+  const contentNotice = getTrackContentNotice(displayTrack);
+  const contentIsGated = Boolean(contentNotice && !isTrackContentRevealed(displayTrack));
+  const isUpcoming = isTrackUpcoming(displayTrack);
+  const trackGenre = getTrackGenre(displayTrack);
   const trackMeta = trackGenre
     ? `${trackGenre}${releaseLabel ? ` - ${isUpcoming ? 'Coming' : 'Released'} ${releaseLabel}` : ''}`
     : DEFAULT_HERO_META;
 
   if (heroCover) {
-    heroCover.src = track.cover || DEFAULT_HERO_COVER;
-    heroCover.alt = track.coverAlt || `${trackTitle} cover art`;
+    heroCover.src = displayTrack.cover || DEFAULT_HERO_COVER;
+    heroCover.alt = displayTrack.coverAlt || `${trackTitle} cover art`;
     heroCover.hidden = false;
   }
 
@@ -941,12 +947,12 @@ function populateHeroTrack(track) {
   if (heroContentGate) {
     heroContentGate.hidden = !contentIsGated;
     heroContentGate.innerHTML = contentIsGated
-      ? renderContentGate(track, contentNotice)
+      ? renderContentGate(displayTrack, contentNotice)
       : '';
   }
 
   if (heroBadge) {
-    heroBadge.textContent = getTrackBadgeLabel(track, 0);
+    heroBadge.textContent = getTrackBadgeLabel(displayTrack, 0);
   }
 
   if (heroTitle) {
@@ -964,10 +970,13 @@ function populateHeroTrack(track) {
   }
 
   if (heroStreamingLinks) {
-    heroStreamingLinks.innerHTML = contentIsGated ? '' : renderHeroStreamingLinks(track);
+    heroStreamingLinks.innerHTML = contentIsGated ? '' : renderHeroStreamingLinks(displayTrack);
   }
 
-  configureHeroPlayer(track, heroMode, contentIsGated);
+  const playerMode = selectedMode === 'watch' && videoTrack
+    ? 'watch'
+    : getHeroPlaybackMode(displayTrack);
+  configureHeroPlayer(displayTrack, playerMode, contentIsGated, Boolean(videoTrack?.musicVideoId));
 }
 
 function formatReleaseDate(releaseDate) {
@@ -1093,16 +1102,37 @@ function getHeroPlaybackMode(track) {
   return isTrackUpcoming(track) || !isValidYoutubeId(track?.youtubeId) ? 'preview' : 'video';
 }
 
-function configureHeroPlayer(track, mode, contentIsGated = false) {
+function configureHeroPlayer(track, mode, contentIsGated = false, showMediaSwitch = false) {
+  const mediaSwitch = document.getElementById('hero-media-switch');
+  const mediaButtons = mediaSwitch?.querySelectorAll('[data-hero-media-mode]') || [];
   const videoPlayer = document.getElementById('hero-video-player');
   const videoPlaceholder = document.getElementById('hero-video-placeholder');
   const youtubeEmbed = document.getElementById('hero-youtube-embed');
   const previewPlayer = document.getElementById('hero-preview-player');
   const previewAudio = document.getElementById('hero-preview-audio');
   const previewAudioPath = String(track?.previewAudio || '').trim();
+  const selectedControl = mode === 'watch' ? 'watch' : 'listen';
   const isPreview = mode === 'preview' && previewAudioPath;
-  const embedUrl = mode === 'video' ? buildYoutubeEmbedUrl(track?.youtubeId) : '';
+  const videoId = mode === 'watch' ? track?.musicVideoId : track?.youtubeId;
+  const embedUrl = mode === 'video' || mode === 'watch'
+    ? buildYoutubeEmbedUrl(videoId)
+    : '';
   const hasVideo = Boolean(embedUrl);
+
+  if (mediaSwitch) mediaSwitch.hidden = !showMediaSwitch;
+  mediaButtons.forEach((button) => {
+    const isSelected = button.dataset.heroMediaMode === selectedControl;
+    button.classList.toggle('is-active', isSelected);
+    button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  });
+
+  const videoNote = document.querySelector('.hero-video-note');
+  if (videoNote) {
+    videoNote.textContent = mode === 'watch'
+      ? (track?.musicVideoLabel || `${track?.title || 'Track'} music video teaser`)
+      : '';
+    videoNote.hidden = !videoNote.textContent;
+  }
 
   if (contentIsGated) {
     if (videoPlayer) videoPlayer.hidden = true;
@@ -1154,6 +1184,7 @@ function configureHeroPlayer(track, mode, contentIsGated = false) {
       youtubeEmbed.src = embedUrl;
     }
   }
+
 }
 
 function renderHeroStreamingLinks(track) {
@@ -1258,29 +1289,50 @@ function renderTrackCard(track, index, featuredTrack) {
   const drawerId = `lyrics-${index + 1}`;
   const trackTitle = track.title || 'Untitled track';
   const youtubeId = String(track.youtubeId || '').trim();
+  const musicVideoId = String(track.musicVideoId || '').trim();
   const cover = track.cover || 'assets/images/out_of_body_spiritual.webp';
   const coverAlt = track.coverAlt || `${trackTitle} cover art`;
   const previewAudioPath = String(track.previewAudio || '').trim();
   const lyricsPath = String(track.lyrics || '').trim();
   const isHeroTrack = isSameTrack(track, featuredTrack);
   const cardPreviewPath = isHeroTrack ? '' : previewAudioPath;
-  const cardVideoControl = isValidYoutubeId(youtubeId)
+  const cardMediaOptions = [
+    isValidYoutubeId(youtubeId) && {
+      id: youtubeId,
+      kind: 'listen',
+      label: 'Listen',
+      accessibleLabel: `Listen to ${trackTitle}`
+    },
+    isValidYoutubeId(musicVideoId) && {
+      id: musicVideoId,
+      kind: 'music-video',
+      label: 'Music video',
+      accessibleLabel: `Watch ${trackTitle} music video`
+    }
+  ].filter(Boolean);
+  const cardMediaControls = cardMediaOptions.length
     ? `
-      <button
-        class="card-play-btn"
-        type="button"
-        data-card-youtube-id="${escapeAttribute(youtubeId)}"
-        data-card-youtube-title="${escapeAttribute(trackTitle)}"
-        aria-label="Show ${escapeHtml(trackTitle)} YouTube video">
-        <span class="card-play-chip" aria-hidden="true">Watch Video</span>
-      </button>
+      <div class="card-media-actions" role="group" aria-label="${escapeAttribute(`${trackTitle} media options`)}">
+        ${cardMediaOptions.map((option) => `
+          <button
+            class="card-play-btn"
+            type="button"
+            data-card-media-id="${escapeAttribute(option.id)}"
+            data-card-media-kind="${option.kind}"
+            data-card-media-title="${escapeAttribute(trackTitle)}"
+            aria-pressed="false"
+            aria-label="${escapeAttribute(option.accessibleLabel)}">
+            <span class="card-play-chip" aria-hidden="true">${option.label}</span>
+          </button>
+        `).join('')}
+      </div>
     `
     : '';
 
   return `
     <article${trackAnchorId ? ` id="${escapeAttribute(trackAnchorId)}" data-track-id="${escapeAttribute(track.id)}"` : ''} class="vault-card${isHeroTrack ? ' active' : ''}">
       <div class="card-img-holder">
-        ${cardVideoControl}
+        ${cardMediaControls}
         <img src="${escapeAttribute(cover)}" alt="${escapeAttribute(coverAlt)}" loading="lazy">
         <span class="week-tag">${escapeHtml(getTrackBadgeLabel(track, index))}</span>
       </div>
@@ -1336,6 +1388,18 @@ function renderGatedTrackCard(track, index, notice) {
 }
 
 function handleVaultDocumentClick(event) {
+  const heroMediaButton = event.target.closest('[data-hero-media-mode]');
+  if (heroMediaButton) {
+    const mode = heroMediaButton.dataset.heroMediaMode;
+    const artistTracks = sortTracksByReleaseDate(vaultTracks.filter((track) => (
+      track.status !== 'locked' && getTrackArtistId(track) === getPrimaryArtist().id
+    )));
+    const heroTrack = getFeaturedTrack(artistTracks);
+    const videoTrack = getLatestMusicVideoTrack(artistTracks);
+    if (heroTrack) populateHeroTrack(heroTrack, videoTrack, mode);
+    return;
+  }
+
   const connectionButton = event.target.closest('[data-vault-connection]');
   if (connectionButton) {
     const connection = vaultConnections.find((item) => item.id === connectionButton.dataset.vaultConnection);
@@ -1369,9 +1433,9 @@ function handleVaultDocumentClick(event) {
     return;
   }
 
-  const youtubeButton = event.target.closest('[data-card-youtube-id]');
-  if (youtubeButton) {
-    activateCardYoutubeEmbed(youtubeButton);
+  const cardMediaButton = event.target.closest('[data-card-media-id]');
+  if (cardMediaButton) {
+    activateCardYoutubeEmbed(cardMediaButton);
     return;
   }
 
@@ -1388,25 +1452,32 @@ function handleVaultDocumentClick(event) {
 
 function activateCardYoutubeEmbed(button) {
   const cardImageHolder = button.closest('.card-img-holder');
-  const youtubeId = button.dataset.cardYoutubeId;
-  const trackTitle = button.dataset.cardYoutubeTitle || 'Track';
+  const youtubeId = button.dataset.cardMediaId;
+  const mediaKind = button.dataset.cardMediaKind;
+  const trackTitle = button.dataset.cardMediaTitle || 'Track';
   const embedUrl = buildYoutubeEmbedUrl(youtubeId);
 
-  if (!cardImageHolder || !embedUrl || cardImageHolder.querySelector('.card-youtube-embed')) {
-    return;
+  if (!cardImageHolder || !embedUrl) return;
+
+  let youtubeEmbed = cardImageHolder.querySelector('.card-youtube-embed');
+  if (!youtubeEmbed) {
+    youtubeEmbed = document.createElement('iframe');
+    youtubeEmbed.className = 'card-youtube-embed';
+    youtubeEmbed.loading = 'lazy';
+    youtubeEmbed.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    youtubeEmbed.allowFullscreen = true;
+    cardImageHolder.insertBefore(youtubeEmbed, cardImageHolder.firstChild);
   }
 
-  const youtubeEmbed = document.createElement('iframe');
-  youtubeEmbed.className = 'card-youtube-embed';
-  youtubeEmbed.title = `${trackTitle} YouTube video`;
-  youtubeEmbed.loading = 'lazy';
-  youtubeEmbed.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-  youtubeEmbed.allowFullscreen = true;
-  youtubeEmbed.src = embedUrl;
+  const label = mediaKind === 'music-video' ? 'music video' : 'song';
+  youtubeEmbed.title = `${trackTitle} ${label}`;
+  if (youtubeEmbed.getAttribute('src') !== embedUrl) youtubeEmbed.src = embedUrl;
 
-  cardImageHolder.classList.add('is-youtube-embedded');
-  cardImageHolder.insertBefore(youtubeEmbed, cardImageHolder.firstChild);
-  button.remove();
+  cardImageHolder.querySelectorAll('[data-card-media-id]').forEach((optionButton) => {
+    const isSelected = optionButton === button;
+    optionButton.classList.toggle('is-playing', isSelected);
+    optionButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+  });
 }
 
 async function toggleAndFetchLyrics(button, drawerId, filePath) {
