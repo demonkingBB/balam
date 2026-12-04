@@ -1016,14 +1016,15 @@ function getYoutubeId(value) {
   }
 }
 
-function buildYoutubeEmbedUrl(value, enableJsApi = false) {
+function buildYoutubeEmbedUrl(value, enableJsApi = false, autoplay = false) {
   const candidate = String(value || '').trim();
   if (!isValidYoutubeId(candidate)) return '';
 
+  const autoplayParam = autoplay ? 1 : 0;
   const apiParams = enableJsApi
     ? `&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
     : '';
-  return `https://www.youtube.com/embed/${encodeURIComponent(candidate)}?playsinline=1&controls=1&autoplay=0&rel=0${apiParams}`;
+  return `https://www.youtube.com/embed/${encodeURIComponent(candidate)}?playsinline=1&controls=1&autoplay=${autoplayParam}&rel=0${apiParams}`;
 }
 
 function isValidYoutubeId(value) {
@@ -1461,7 +1462,7 @@ function activateCardYoutubeEmbed(button) {
   const youtubeId = button.dataset.cardMediaId;
   const mediaKind = button.dataset.cardMediaKind;
   const trackTitle = button.dataset.cardMediaTitle || 'Track';
-  const embedUrl = buildYoutubeEmbedUrl(youtubeId, true);
+  const embedUrl = buildYoutubeEmbedUrl(youtubeId, true, true);
 
   if (!cardImageHolder || !embedUrl) return;
 
@@ -1546,13 +1547,12 @@ function watchCardYoutubePlayback(cardImageHolder, youtubeEmbed) {
 }
 
 function setCardMediaOverlayState(cardImageHolder, isPlaying) {
-  const selectedOption = cardImageHolder.querySelector('[data-card-media-id][aria-pressed="true"]');
-  const shouldHideOverlay = isPlaying && selectedOption?.dataset.cardMediaKind === 'music-video';
-  cardImageHolder.classList.toggle('is-media-playing', Boolean(shouldHideOverlay));
+  const shouldHideOverlay = Boolean(isPlaying);
+  cardImageHolder.classList.toggle('is-media-playing', shouldHideOverlay);
   const controls = cardImageHolder.querySelector('.card-media-actions');
   const weekTag = cardImageHolder.querySelector('.week-tag');
-  if (controls) controls.hidden = Boolean(shouldHideOverlay);
-  if (weekTag) weekTag.hidden = Boolean(shouldHideOverlay);
+  if (controls) controls.hidden = shouldHideOverlay;
+  if (weekTag) weekTag.hidden = shouldHideOverlay;
 }
 
 async function toggleAndFetchLyrics(button, drawerId, filePath) {
