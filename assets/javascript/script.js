@@ -37,6 +37,9 @@ let vaultArtistFilter = DEFAULT_ARTIST_ID;
 let vaultCategoryFilter = 'all';
 const revealedTrackIds = new Set();
 let lastVaultColumnCount = null;
+let youtubeIframeApiPromise = null;
+let cardYoutubePlayerCounter = 0;
+const initializedCardYoutubeFrames = new WeakSet();
 
 initSite();
 
@@ -1013,11 +1016,14 @@ function getYoutubeId(value) {
   }
 }
 
-function buildYoutubeEmbedUrl(value) {
+function buildYoutubeEmbedUrl(value, enableJsApi = false) {
   const candidate = String(value || '').trim();
   if (!isValidYoutubeId(candidate)) return '';
 
-  return `https://www.youtube.com/embed/${encodeURIComponent(candidate)}?playsinline=1&controls=1&autoplay=0&rel=0`;
+  const apiParams = enableJsApi
+    ? `&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
+    : '';
+  return `https://www.youtube.com/embed/${encodeURIComponent(candidate)}?playsinline=1&controls=1&autoplay=0&rel=0${apiParams}`;
 }
 
 function isValidYoutubeId(value) {
@@ -1455,13 +1461,14 @@ function activateCardYoutubeEmbed(button) {
   const youtubeId = button.dataset.cardMediaId;
   const mediaKind = button.dataset.cardMediaKind;
   const trackTitle = button.dataset.cardMediaTitle || 'Track';
-  const embedUrl = buildYoutubeEmbedUrl(youtubeId);
+  const embedUrl = buildYoutubeEmbedUrl(youtubeId, true);
 
   if (!cardImageHolder || !embedUrl) return;
 
   let youtubeEmbed = cardImageHolder.querySelector('.card-youtube-embed');
   if (!youtubeEmbed) {
     youtubeEmbed = document.createElement('iframe');
+    youtubeEmbed.id = `card-youtube-player-${++cardYoutubePlayerCounter}`;
     youtubeEmbed.className = 'card-youtube-embed';
     youtubeEmbed.loading = 'lazy';
     youtubeEmbed.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
@@ -1472,12 +1479,80 @@ function activateCardYoutubeEmbed(button) {
   const label = mediaKind === 'music-video' ? 'music video' : 'song';
   youtubeEmbed.title = `${trackTitle} ${label}`;
   if (youtubeEmbed.getAttribute('src') !== embedUrl) youtubeEmbed.src = embedUrl;
+  setCardMediaOverlayState(cardImageHolder, false);
 
   cardImageHolder.querySelectorAll('[data-card-media-id]').forEach((optionButton) => {
     const isSelected = optionButton === button;
     optionButton.classList.toggle('is-playing', isSelected);
     optionButton.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
   });
+
+  watchCardYoutubePlayback(cardImageHolder, youtubeEmbed);
+}
+
+function ensureYoutubeIframeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeIframeApiPromise) return youtubeIframeApiPromise;
+
+  youtubeIframeApiPromise = new Promise((resolve, reject) => {
+    const previousReadyHandler = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof previousReadyHandler === 'function') previousReadyHandler();
+      resolve(window.YT);
+    };
+
+    const apiScript = document.createElement('script');
+    apiScript.src = 'https://www.youtube.com/iframe_api';
+    apiScript.async = true;
+    apiScript.onerror = () => reject(new Error('YouTube Player API could not be loaded.'));
+    document.head.appendChild(apiScript);
+  });
+
+  return youtubeIframeApiPromise;
+}
+
+function watchCardYoutubePlayback(cardImageHolder, youtubeEmbed) {
+  ensureYoutubeIframeApi()
+    .then((youtubeApi) => {
+      if (
+        !youtubeEmbed.isConnected
+        || cardImageHolder.querySelector('.card-youtube-embed') !== youtubeEmbed
+        || initializedCardYoutubeFrames.has(youtubeEmbed)
+      ) return;
+
+      initializedCardYoutubeFrames.add(youtubeEmbed);
+      new youtubeApi.Player(youtubeEmbed.id, {
+        events: {
+          onReady: (event) => {
+            if (cardImageHolder.querySelector('.card-youtube-embed') !== youtubeEmbed) return;
+            setCardMediaOverlayState(
+              cardImageHolder,
+              event.target.getPlayerState() === youtubeApi.PlayerState.PLAYING
+            );
+          },
+          onStateChange: (event) => {
+            if (cardImageHolder.querySelector('.card-youtube-embed') !== youtubeEmbed) return;
+            setCardMediaOverlayState(
+              cardImageHolder,
+              event.data === youtubeApi.PlayerState.PLAYING
+            );
+          }
+        }
+      });
+    })
+    .catch((error) => {
+      console.warn('Vault video controls could not connect to YouTube playback:', error);
+    });
+}
+
+function setCardMediaOverlayState(cardImageHolder, isPlaying) {
+  const selectedOption = cardImageHolder.querySelector('[data-card-media-id][aria-pressed="true"]');
+  const shouldHideOverlay = isPlaying && selectedOption?.dataset.cardMediaKind === 'music-video';
+  cardImageHolder.classList.toggle('is-media-playing', Boolean(shouldHideOverlay));
+  const controls = cardImageHolder.querySelector('.card-media-actions');
+  const weekTag = cardImageHolder.querySelector('.week-tag');
+  if (controls) controls.hidden = Boolean(shouldHideOverlay);
+  if (weekTag) weekTag.hidden = Boolean(shouldHideOverlay);
 }
 
 async function toggleAndFetchLyrics(button, drawerId, filePath) {
