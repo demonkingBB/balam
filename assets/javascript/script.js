@@ -1016,15 +1016,14 @@ function getYoutubeId(value) {
   }
 }
 
-function buildYoutubeEmbedUrl(value, enableJsApi = false, autoplay = false) {
+function buildYoutubeEmbedUrl(value, enableJsApi = false) {
   const candidate = String(value || '').trim();
   if (!isValidYoutubeId(candidate)) return '';
 
-  const autoplayParam = autoplay ? 1 : 0;
   const apiParams = enableJsApi
     ? `&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`
     : '';
-  return `https://www.youtube.com/embed/${encodeURIComponent(candidate)}?playsinline=1&controls=1&autoplay=${autoplayParam}&rel=0${apiParams}`;
+  return `https://www.youtube.com/embed/${encodeURIComponent(candidate)}?playsinline=1&controls=1&autoplay=0&rel=0${apiParams}`;
 }
 
 function isValidYoutubeId(value) {
@@ -1462,7 +1461,7 @@ function activateCardYoutubeEmbed(button) {
   const youtubeId = button.dataset.cardMediaId;
   const mediaKind = button.dataset.cardMediaKind;
   const trackTitle = button.dataset.cardMediaTitle || 'Track';
-  const embedUrl = buildYoutubeEmbedUrl(youtubeId, true, true);
+  const embedUrl = buildYoutubeEmbedUrl(youtubeId, true);
 
   if (!cardImageHolder || !embedUrl) return;
 
