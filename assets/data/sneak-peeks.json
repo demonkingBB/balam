@@ -1,5 +1,33 @@
 {
   "sneakPeeks": [
+       {
+      "id": "ivoleus-taco-tuesday-017",
+      "artistId": "ivoleus-balam",
+      "adDay": "tuesday",
+      "releaseDay": "Friday",
+      "releaseDate": "12-08-2026",
+      "releaseTitle": "Delittane",
+      "title": "Taco Tuesday Sneak Peek",
+      "description": "A radio-style artist ad introducing the upcoming Friday release its sound, audio teasers, and the story behind the song.",
+      "youtubeId": "oNQqJDwIGg0",
+      "link": "#vault",
+      "linkLabel": "Explore the Vault",
+      "active": true
+    }, {
+      "id": "ivoleus-taco-tuesday-017a",
+      "artistId": "ivoleus-balam",
+      "adDay": "tuesday",
+      "releaseDay": "Friday",
+      "releaseDate": "12-08-2026",
+      "releaseTitle": "Delittante",
+      "title": "Taco Tuesday Sneak Peek",
+      "description": "A radio-style artist ad introducing the upcoming Friday release its sound, audio teasers, and the story behind the song.",
+      "youtubeId": "v82cIjG5vTE",
+      "link": "#vault",
+      "linkLabel": "Explore the Vault",
+      "active": true
+    },
+
      {
       "id": "ivoleus-taco-tuesday-016a",
       "artistId": "ivoleus-balam",
@@ -40,7 +68,7 @@
       "youtubeId": "ifK0VVOUhLc",
       "link": "#vault",
       "linkLabel": "Explore the Vault",
-      "active": true
+      "active": false
 
     
     },
