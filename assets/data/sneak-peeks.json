@@ -9,7 +9,7 @@
       "releaseTitle": "Delittante",
       "title": "Taco Tuesday Sneak Peek",
       "description": "A radio-style artist ad introducing the upcoming Friday release its sound, audio teasers, and the story behind the song.",
-      "youtubeId": "oNQqJDwIGg0",
+      "youtubeId": "jwK8oLi1FrE",
       "link": "#vault",
       "linkLabel": "Explore the Vault",
       "active": true
@@ -41,7 +41,7 @@
       "youtubeId": "oNQqJDwIGg0",
       "link": "#vault",
       "linkLabel": "Explore the Vault",
-      "active": false
+      "active": true
     },
     {
       "id": "ivoleus-taco-tuesday-015b",
@@ -55,7 +55,8 @@
       "youtubeId": "llkWbOXtjcM",
       "link": "#vault",
       "linkLabel": "Explore the Vault",
-      "active": false
+      "active": true
+      
     },
     {
       "id": "ivoleus-taco-tuesday-015a",
