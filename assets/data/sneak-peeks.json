@@ -1,5 +1,19 @@
 {
   "sneakPeeks": [
+      {
+      "id": "ivoleus-taco-tuesday-020",
+      "artistId": "ivoleus-balam",
+      "adDay": "tuesday",
+      "releaseDay": "Christmas Eve",
+      "releaseDate": "12-24-2026",
+      "releaseTitle": "Ramen Picante Para Navidad Album",
+      "title": "Taco Tuesday Sneak Peek",
+      "description": "Holiday Special Album Release",
+      "youtubeId": "yqRrSq29Ug0",
+      "link": "#vault",
+      "linkLabel": "Explore the Vault",
+      "active": true
+    }, 
        {
       "id": "ivoleus-taco-tuesday-017",
       "artistId": "ivoleus-balam",

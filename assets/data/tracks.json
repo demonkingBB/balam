@@ -1,6 +1,76 @@
 {
   "tracks": [
     {
+      "id": "ib_0020",
+      "artistId": "ivoleus-balam",
+      "title": "Ramen Picante Para Navidad",
+      "albumId": "spicy-ramen-christmas",
+      "albumTitle": "Spicy Ramen Christmas",
+      "trackNumber": 1,
+      "week": "Christmas 2026",
+      "genre": "Holiday",
+      "primaryCategory": "latin",
+      "genres": [
+        "holiday"
+      ],
+      "tags": [
+        "christmas",
+        "bilingual"
+      ],
+      "cover": "https://i.ytimg.com/vi/HUyTOERseCc/hqdefault.jpg",
+      "coverAlt": "Ramen Picante Para Navidad video thumbnail",
+      "lyrics": "assets/lyrics/020_ramen_picante_para_navidad.txt",
+      "previewAudio": "",
+      "heroMode": "auto",
+      "youtubeId": "HUyTOERseCc",
+      "musicVideoId": "",
+      "youtubeMusicUrl": "https://music.youtube.com/watch?v=HUyTOERseCc&si=QHfSq57KDukzh1hE&drli=1",
+      "spotifyUrl": "https://open.spotify.com/track/5UaMZJyp9FYCZLYsKQMN1e?si=b22147d7fcfa4372",
+      "appleMusicUrl": "https://music.apple.com/us/song/picante-ramen-para-navidad/6846607473",
+      "amazonPurchaseUrl": "https://music.amazon.com/tracks/B0HVWWDZ1Q/?ref=dm_sh_pmMYu9LqKqQDr06MHKnwxhzsj",
+      "hyperfollowUrl": "",
+      "releaseDate": "2026-12-24",
+      "pinnedUntil": "2026-12-31",
+      "featured": true,
+      "relatedLoreIds": [],
+      "status": "active"
+    },
+    {
+      "id": "ib_0021",
+      "artistId": "ivoleus-balam",
+      "title": "Spicy Ramen Christmas",
+      "albumId": "spicy-ramen-christmas",
+      "albumTitle": "Spicy Ramen Christmas",
+      "trackNumber": 2,
+      "week": "Christmas 2026",
+      "genre": "Holiday",
+      "primaryCategory": "latin",
+      "genres": [
+        "holiday"
+      ],
+      "tags": [
+        "christmas",
+        "bilingual"
+      ],
+      "cover": "https://i.ytimg.com/vi/VZlvh-D0ThU/hqdefault.jpg",
+      "coverAlt": "Spicy Ramen Christmas video thumbnail",
+      "lyrics": "assets/lyrics/021_spicy_ramen_christmas.txt",
+      "previewAudio": "",
+      "heroMode": "auto",
+      "youtubeId": "VZlvh-D0ThU",
+      "musicVideoId": "",
+      "youtubeMusicUrl": "https://music.youtube.com/watch?v=VZlvh-D0ThU&si=QuQqYPEAETDvNtsl&drli=1",
+      "spotifyUrl": "https://open.spotify.com/track/3nC7NkpRI8li0PFqBEAMRq?si=754a4d30dd4c4000",
+      "appleMusicUrl": "https://music.apple.com/us/song/spicy-ramen-christmas/6846607474",
+      "amazonPurchaseUrl": "https://music.amazon.com/tracks/B0HVWZJWZ7/?ref=dm_sh_fBf2z5SB3o6sp9RV8AxrWWdwG",
+      "hyperfollowUrl": "",
+      "releaseDate": "2026-12-24",
+      "pinnedUntil": "2026-12-31",
+      "featured": true,
+      "relatedLoreIds": [],
+      "status": "active"
+    },
+    {
       "id": "ib_0001",
       "artistId": "ivoleus-balam",
       "title": "Yo Voy",

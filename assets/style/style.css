@@ -2493,3 +2493,16 @@ pre {
     width: 200px;
   }
 }
+
+.card-album-title {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 0.25rem 0;
+}
+
+.album-playlist-link {
+  display: inline-block;
+  color: var(--gold-soft);
+  margin-top: 0.5rem;
+  text-decoration: underline;
+}

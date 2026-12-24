@@ -588,9 +588,9 @@ function renderVaultGrid() {
 
   const focusedConnection = getActiveVaultConnection();
   let visibleTracks = focusedConnection
-    ? sortTracksByReleaseDate(vaultTracks.filter((track) => (
-      Array.isArray(focusedConnection.trackIds) && focusedConnection.trackIds.includes(track.id)
-    )))
+    ? (Array.isArray(focusedConnection.trackIds) ? focusedConnection.trackIds : [])
+      .map((id) => vaultTracks.find((track) => track.id === id))
+      .filter(Boolean)
     : [
       ...activeTracks.filter((track) => matchesVaultFilters(track)),
       ...lockedTracks.filter((track) => matchesVaultFilters(track))
@@ -639,12 +639,14 @@ function renderVaultConnectionFocus() {
   }
 
   const typeLabel = connection.type === 'album' ? 'Album' : 'Connected Story';
+  const playlistUrl = String(connection.youtubePlaylistUrl || '').trim();
   focus.hidden = false;
   focus.innerHTML = `
     <div class="connection-focus-copy">
       <p class="vault-connection-kicker">${escapeHtml(typeLabel)}</p>
       <h3>${escapeHtml(connection.name || 'Connected releases')}</h3>
       ${connection.description ? `<p>${escapeHtml(connection.description)}</p>` : ''}
+      ${playlistUrl ? `<a class="album-playlist-link" href="${escapeAttribute(playlistUrl)}" target="_blank" rel="noopener noreferrer">Listen to the full album on YouTube</a>` : ''}
     </div>
     <button class="vault-reset-btn" type="button" data-clear-connection>Back to vault</button>
   `;
@@ -694,6 +696,7 @@ function renderSelectedArtist() {
 function matchesVaultFilters(track) {
   const searchableText = normalizeVaultSearchText([
     track.title,
+    track.albumTitle,
     getTrackArtistName(track),
     getTrackCategoryLabel(track),
     getTrackGenres(track).join(' '),
@@ -1038,6 +1041,12 @@ function isTrackUpcoming(track) {
 }
 
 function getTrackBadgeLabel(track, index) {
+  const albumTracks = track?.albumId
+    ? vaultTracks.filter((candidate) => candidate.albumId === track.albumId)
+    : [];
+  if (albumTracks.length && Number.isInteger(track.trackNumber)) {
+    return `Track ${track.trackNumber} of ${albumTracks.length}`;
+  }
   const configuredLabel = String(track?.week || '').trim();
   const isStaleComingSoonLabel = !isTrackUpcoming(track)
     && /coming soon|upcoming|preview/i.test(configuredLabel);
@@ -1222,7 +1231,10 @@ function renderHeroStreamingLinks(track) {
     }
   ];
 
-  return providers.map(renderProviderLink).join('');
+  const album = getTrackConnections(track).find((connection) => connection.type === 'album' && connection.youtubePlaylistUrl);
+  return providers.map(renderProviderLink).join('') + (album
+    ? `<a class="btn-stream youtube" href="${escapeAttribute(album.youtubePlaylistUrl)}" target="_blank" rel="noopener noreferrer">Full album on YouTube</a>`
+    : '');
 }
 
 function renderProviderLink(provider) {
@@ -1266,6 +1278,9 @@ function renderTrackStreamingLinks(track) {
         </button>
       `).join('')}
     </nav>
+    ${connections.filter((connection) => connection.type === 'album' && connection.youtubePlaylistUrl).map((connection) => `
+      <a class="album-playlist-link" href="${escapeAttribute(connection.youtubePlaylistUrl)}" target="_blank" rel="noopener noreferrer">Full album on YouTube</a>
+    `).join('')}
   `;
 }
 
@@ -1344,6 +1359,7 @@ function renderTrackCard(track, index, featuredTrack) {
       </div>
       <div class="card-info">
         <h3>${escapeHtml(trackTitle)}</h3>
+        ${track.albumTitle ? `<p class="card-album-title">${escapeHtml(track.albumTitle)}</p>` : ''}
         <p class="genre">${escapeHtml(getTrackGenre(track) || 'Track')}</p>
         ${renderTrackStreamingLinks(track)}
         ${cardPreviewPath ? `
