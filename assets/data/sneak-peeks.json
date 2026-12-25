@@ -1,5 +1,20 @@
 {
   "sneakPeeks": [
+       {
+      "id": "ivoleus-taco-tuesday-020",
+      "artistId": "ivoleus-balam",
+      "adDay": "tuesday",
+      "releaseDay": "Christmas Eve",
+      "releaseDate": "12-24-2026",
+      "releaseTitle": "12 Days of Christmas 'GYM BRUH'",
+      "title": "Taco Tuesday Sneak Peek",
+      "description": "Holiday Just for FUN",
+      "youtubeId": "fr4vFNwN7r4",
+      "link": "#vault",
+      "linkLabel": "Explore the Vault",
+      "active": true
+    }, 
+
       {
       "id": "ivoleus-taco-tuesday-020",
       "artistId": "ivoleus-balam",
