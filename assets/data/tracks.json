@@ -622,7 +622,7 @@
       "amazonPurchaseUrl": "https://music.amazon.com/tracks/B0HWWWGCDZ/?ref=dm_sh_hL2EoaGMvXe9QjnVhT05jdbYd",
       "hyperfollowUrl": "https://distrokid.com/hyperfollow/ivoleusbalam/not-acting-5?ref=release",
       "releaseDate": "2026-12-25",
-      "featured": false,
+      "featured": true,
       "relatedLoreIds": [],
       "status": "active"
     },
